@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CommandTable xmlns="http://schemas.microsoft.com/VisualStudio/2005-10-18/CommandTable"
+              xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+  <Extern href="stdidcmd.h" />
+  <Extern href="vsshlids.h" />
+  <Include href="KnownImageIds.vsct" />
+
+  <Commands package="guidArisPackage">
+
+    <!-- =============================================================== -->
+    <!-- Group: placed inside the Solution Explorer solution-node context -->
+    <!-- =============================================================== -->
+    <Groups>
+      <Group guid="guidArisPackageCmdSet" id="ArisMenuGroup" priority="0x0600">
+        <Parent guid="guidSHLMainMenu" id="IDM_VS_CTXT_SOLNNODE" />
+      </Group>
+    </Groups>
+
+    <!-- =============================================================== -->
+    <!-- Button: "Analyze Codebase (Aris)" with a Search moniker icon    -->
+    <!-- =============================================================== -->
+    <Buttons>
+      <Button guid="guidArisPackageCmdSet" id="cmdidAnalyze" priority="0x0100" type="Button">
+        <Parent guid="guidArisPackageCmdSet" id="ArisMenuGroup" />
+        <Icon guid="ImageCatalogGuid" id="Search" />
+        <CommandFlag>IconIsMoniker</CommandFlag>
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <Strings>
+          <ButtonText>Analyze Codebase (Aris)</ButtonText>
+        </Strings>
+      </Button>
+    </Buttons>
+
+  </Commands>
+
+  <!-- =============================================================== -->
+  <!-- Symbols                                                          -->
+  <!-- =============================================================== -->
+  <Symbols>
+    <GuidSymbol name="guidArisPackage" value="{57d82b9d-990f-4a6a-886f-eb16f0196cac}" />
+
+    <GuidSymbol name="guidArisPackageCmdSet" value="{754a32b0-8888-4444-9999-6f9a0c2834b1}">
+      <IDSymbol name="ArisMenuGroup" value="0x1020" />
+      <IDSymbol name="cmdidAnalyze"  value="0x0100" />
+    </GuidSymbol>
+  </Symbols>
+
+</CommandTable>
