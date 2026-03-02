@@ -76,7 +76,7 @@ namespace Aris.Commands
                         return;
                     }
 
-                    var outputDir = Path.GetDirectoryName(solutionPath);
+                    var outputDir = Path.Combine(Path.GetDirectoryName(solutionPath), ".aris");
 
                     var paneGuid = OutputPaneGuid;
                     outputWindow.CreatePane(ref paneGuid, "Project Aris", 1, 1);

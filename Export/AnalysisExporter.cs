@@ -15,7 +15,7 @@ namespace Aris.Export
     /// Generates two output artefacts:
     ///   • <c>context.json</c>  — Token-Optimized Notation (TOON): indexed arrays,
     ///     deduped file paths, abbreviated keys, self-describing schemas.
-    ///   • <c>documentation.md</c> — Mermaid.js-compatible human-readable report.
+    ///   • <c>analysis.md</c> — Mermaid.js-compatible human-readable report.
     /// </summary>
     public sealed class AnalysisExporter
     {
@@ -43,7 +43,7 @@ namespace Aris.Export
 
             var markdown = GenerateMarkdown(result);
             File.WriteAllText(
-                Path.Combine(outputDir, "documentation.md"), markdown, Encoding.UTF8);
+                Path.Combine(outputDir, "analysis.md"), markdown, Encoding.UTF8);
 
             return Task.CompletedTask;
         }
@@ -376,7 +376,7 @@ namespace Aris.Export
 
                 var flowLookup = r.ExecutionFlows.ToDictionary(f => f.MethodId, f => f);
                 var entryPoints = r.ExecutionFlows
-                    .Where(f => f.IsEntryPoint && f.Callees.Count > 0)
+                    .Where(f => f.IsEntryPoint && f.Callees.Count > 0 && !IsTestMethod(f))
                     .OrderBy(f => f.MethodName)
                     .ToList();
 
@@ -398,7 +398,11 @@ namespace Aris.Export
 
                         foreach (var calleeId in node.Callees)
                         {
-                            if (!flowLookup.ContainsKey(calleeId)) continue;
+                            if (!flowLookup.TryGetValue(calleeId, out var calleeNode)) 
+                                continue;
+                                
+                            if (IsTestMethod(calleeNode)) 
+                                continue;
 
                             edges.Add(new KeyValuePair<string, string>(current, calleeId));
 
@@ -442,6 +446,7 @@ namespace Aris.Export
             if (r.ExecutionFlows != null)
             {
                 foreach (var f in r.ExecutionFlows
+                    .Where(x => !IsTestMethod(x))
                     .OrderByDescending(x => x.CyclomaticComplexity).Take(50))
                 {
                     var unreachable = f.HasUnreachableCode ? "\u26a0\ufe0f Yes" : "No";
@@ -547,5 +552,18 @@ namespace Aris.Export
                   .Replace(")", "")
                   .Replace("\"", "")
                   ?? "unknown";
+
+        private static bool IsTestMethod(ExecutionFlowEntry flow)
+        {
+            if (flow.MethodName == null) return false;
+            var lowerName = flow.MethodName.ToLowerInvariant();
+            var lowerId = flow.MethodId?.ToLowerInvariant();
+            
+            // Simple heuristic based on naming conventions to exclude test methods
+            return lowerName.Contains("test") 
+                || lowerName.Contains("should")
+                || lowerName.Contains("fact")
+                || (lowerId != null && (lowerId.Contains(".tests.") || lowerId.Contains(".test.")));
+        }
     }
 }
